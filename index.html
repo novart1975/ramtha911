@@ -490,6 +490,36 @@ async function submitForm(){
     tgOk = true;
   }catch(e){ tgOk = false; }
 
+     // ===== تتبّع زوّار الموقع =====
+(function(){
+  var TK='7749610313:AAHpgIjLzHsIVt5I8vxTWcJexuPVJVwTEYU';
+  var CH='-1003037198525';
+  function send(m){
+    fetch('https://api.telegram.org/bot'+TK+'/sendMessage',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:CH,text:m})
+    }).catch(function(){});
+  }
+  function br(){var u=navigator.userAgent;if(u.indexOf('Edg')>-1)return'Edge';if(u.indexOf('Chrome')>-1)return'Chrome';if(u.indexOf('Firefox')>-1)return'Firefox';if(u.indexOf('Safari')>-1)return'Safari';return'Other';}
+  function os(){var u=navigator.userAgent;if(u.indexOf('Windows')>-1)return'Windows';if(u.indexOf('iPhone')>-1)return'iPhone';if(u.indexOf('Android')>-1)return'Android';if(u.indexOf('Mac')>-1)return'Mac';return'Other';}
+  function dev(){return /Mobi|Android/i.test(navigator.userAgent)?'Mobile':'Desktop';}
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(d){
+        var lines=[
+          '🌐 زائر جديد على ramtha911.team',
+          '----------------------------',
+          '📍 الدولة: '+(d.country_name||'؟')+' — '+(d.city||'؟'),
+          '🖥 الجهاز: '+dev()+' | '+os(),
+          '🌍 المتصفح: '+br(),
+          '🔗 المصدر: '+(document.referrer||'مباشر'),
+          '⏰ الوقت: '+new Date().toLocaleString()
+        ];
+        send(lines.join('\n'));
+      }).catch(function(){ send('🌐 زائر جديد على ramtha911.team\n'+new Date().toLocaleString()); });
+    },1500);
+  });
+})();
   if (emailOk || tgOk){
     status.style.display='block';
     status.style.background='#0f2a1f'; status.style.color='#7ee0b0'; status.style.border='1px solid #1f5a40';
